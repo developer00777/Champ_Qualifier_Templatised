@@ -1,0 +1,56 @@
+# Railway Multi-Service Configuration
+# This file defines all services for automatic deployment
+
+services:
+  # Redis Service
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    variables:
+      REDIS_ARGS: "--appendonly yes"
+    volumes:
+      - /data
+
+  # Backend Service
+  backend:
+    build:
+      dockerfile: Dockerfile.backend
+      context: .
+    healthcheck:
+      path: /health
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    variables:
+      PORT: 3001
+      NODE_ENV: production
+      REDIS_URL: ${{redis.RAILWAY_PRIVATE_DOMAIN}}:6379
+      FRONTEND_URL: ${{frontend.RAILWAY_PUBLIC_DOMAIN}}
+      WEBHOOK_SECRET: ${{WEBHOOK_SECRET}}
+    dependencies:
+      - redis
+
+  # Frontend Service
+  frontend:
+    build:
+      dockerfile: Dockerfile.frontend
+      context: .
+      args:
+        VITE_VOICE_API_URL: ${{VITE_VOICE_API_URL}}
+        VITE_VOICE_API_KEY: ${{VITE_VOICE_API_KEY}}
+        VITE_AGENT_ID: ${{VITE_AGENT_ID}}
+        VITE_PHONE_NUMBER_ID: ${{VITE_PHONE_NUMBER_ID}}
+        VITE_REDIS_URL: redis://${{redis.RAILWAY_PRIVATE_DOMAIN}}:6379
+        VITE_WEBHOOK_URL: https://${{backend.RAILWAY_PUBLIC_DOMAIN}}/api/webhook
+        VITE_BACKEND_URL: https://${{backend.RAILWAY_PUBLIC_DOMAIN}}
+    healthcheck:
+      path: /
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    dependencies:
+      - backend

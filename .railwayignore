@@ -1,0 +1,50 @@
+# Railway Ignore File
+# Similar to .dockerignore, this tells Railway what to exclude
+
+# Documentation
+*.md
+!README.md
+!RAILWAY_DEPLOYMENT.md
+
+# Development files
+.env.local
+.env.development
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.github/workflows/
+
+# Testing
+coverage/
+.nyc_output/
+*.test.ts
+*.spec.ts
+__tests__/
+
+# Build artifacts (will be rebuilt)
+dist/
+build/
+node_modules/
+
+# Docker (Railway uses its own)
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# Misc
+*.bak
+*.tmp
+.cache/
